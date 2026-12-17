@@ -1,4 +1,4 @@
-import applauseFile from './applause.wav';
+import applauseFile from './applause.mp3';
 
 const ctx = new (window.AudioContext || window.webkitAudioContext)();
 
