@@ -11,8 +11,6 @@ const systems = [
     { title: 'SAP Business One & HR Station (ERP)', organisation: 'National Pension & Provident Fund', chief: 'Hon’ble Chief Guest', honour: 'Dasho Karma Yonten', date: '18 December 2026', credit: 'Developed & Implemented by Zealous System Pvt. Ltd.' }
 ];
 
-// Must match the closing speed in style.css (.closed-curtain transition, 1.2s)
-const CLOSE_MS = 1200;
 // Time for the scissors to snip and the ribbon to fall before the curtains part
 const CUT_MS = 1900;
 // When the snip sound plays, in seconds after pressing
@@ -22,9 +20,11 @@ export default function App() {
     const [index, setIndex] = useState(0);
     const [cut, setCut] = useState(false);
     const [opened, setOpened] = useState(false);
+    const [snap, setSnap] = useState(false);
     const [burst, setBurst] = useState(0);
     const stage = useRef(null);
     const timer = useRef(null);
+    const snapTimer = useRef(null);
     const busy = useRef(false);
     const stopSound = useRef(null);
 
@@ -58,7 +58,7 @@ export default function App() {
         }, CUT_MS);
     };
 
-    // Close the curtains and restore the ribbon
+    // Close the curtains and restore the ribbon (with the closing animation)
     const reset = () => {
         clearTimeout(timer.current);
         silence();
@@ -67,19 +67,24 @@ export default function App() {
         setOpened(false);
     };
 
+    // Go to another system: jump straight back to the closed curtains
+    // and the ribbon, with no closing animation.
     const move = (step) => {
         if (busy.current) return;
         const change = () => setIndex(i => (i + step + systems.length) % systems.length);
-        if (!cut) { change(); return; }
-        busy.current = true;
+        if (!cut && !opened) { change(); return; }
         silence();
+        setSnap(true);
         setCut(false);
         setOpened(false);
-        timer.current = setTimeout(() => { change(); busy.current = false; }, CLOSE_MS);
+        change();
+        clearTimeout(snapTimer.current);
+        snapTimer.current = setTimeout(() => setSnap(false), 80);
     };
 
     useEffect(() => () => {
         clearTimeout(timer.current);
+        clearTimeout(snapTimer.current);
         silence();
     }, []);
 
@@ -104,7 +109,11 @@ export default function App() {
     const s = systems[index];
 
     return (
-        <main className={'stage ' + (opened ? 'opened' : '')} ref={stage} style={{ backgroundImage: `url(${stageImage})` }}>
+        <main
+            className={'stage ' + (opened ? 'opened ' : '') + (snap ? 'snap' : '')}
+            ref={stage}
+            style={{ backgroundImage: `url(${stageImage})` }}
+        >
             <section className="plaque" aria-live="polite">
                 <img className="plaque-logo" src={logo} alt="NPPF logo" />
                 <div className="plaque-text">

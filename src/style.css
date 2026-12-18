@@ -26,6 +26,15 @@ body {
     background-size: 100% 100%;
 }
 
+/* Used when changing system: reset everything instantly, no animation */
+.snap,
+.snap *,
+.snap *::before,
+.snap *::after {
+    transition: none !important;
+    animation: none !important;
+}
+
 /* ---------- Plaque: logo on the left, wording on the right ---------- */
 .plaque {
     position: absolute;
@@ -84,8 +93,6 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    /* padding-left: 4%; */
-    /* border-left: 2px solid rgba(255, 220, 140, 0.6); */
 }
 
 .organisation {
@@ -136,7 +143,7 @@ body {
     width: 50.5%;
     background: repeating-linear-gradient(90deg, #9b5008 0%, #d18b19 2%, #ffcf50 5%, #ffe38a 7%, #c98716 10%, #f8bd36 13%, #a75a09 15%, #e6a32a 19%, #ffdc68 22%, #b36b10 25%);
     box-shadow: inset 0 0 55px #713800, 0 0 22px #57340e;
-    /* Closing speed (keep in sync with CLOSE_MS in App.jsx) */
+    /* Closing speed (used by the Close button and the R key) */
     transition: transform 1.2s cubic-bezier(.68, 0, .22, 1);
 }
 
@@ -271,7 +278,6 @@ body {
         bottom: 14%;
         padding: 3%;
         flex-direction: column;
-        /* gap: 2vh; */
         gap: 3vw;
     }
 
